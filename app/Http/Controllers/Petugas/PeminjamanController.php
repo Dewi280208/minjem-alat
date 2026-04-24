@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alat;
 use App\Models\Peminjaman;
-use App\Models\Alat; 
-use App\Models\User; 
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class PeminjamanController extends Controller
@@ -19,14 +19,30 @@ class PeminjamanController extends Controller
         // Mengambil relasi sesuai ERD: user, alat, dan pengembalian (untuk info denda)
         $query = Peminjaman::with(['user', 'alat', 'pengembalian']);
 
-        // Logika Pencarian berdasarkan nama siswa
-        if ($request->has('search') && $request->search != '') {
-            $query->whereHas('user', function($q) use ($request) {
-                $q->where('username', 'like', '%' . $request->search . '%');
+        // Logika pencarian berdasarkan nama peminjam / alat
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('user', function ($uq) use ($search) {
+                    $uq->where('username', 'like', "%{$search}%");
+                })->orWhereHas('alat', function ($aq) use ($search) {
+                    $aq->where('nama_alat', 'like', "%{$search}%");
+                });
             });
         }
 
-        $peminjamans = $query->latest()->get();
+        // Filter tanggal peminjaman
+        if ($request->filled('start_date')) {
+            $query->whereDate('tanggal_pinjam', '>=', $request->start_date);
+        }
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('tanggal_pinjam', '<=', $request->end_date);
+        }
+
+        $peminjamans = $query->orderByDesc('tanggal_pinjam')->get();
+
         return view('petugas.peminjaman.index', compact('peminjamans'));
     }
 
@@ -36,12 +52,12 @@ class PeminjamanController extends Controller
     public function setujui($id)
     {
         $pinjam = Peminjaman::findOrFail($id);
-        
+
         // Update status menjadi dipinjam
         $pinjam->update(['status' => 'dipinjam']);
-        
+
         // Mengurangi stok alat secara otomatis sesuai ERD
-        $pinjam->alat->decrement('stok'); 
+        $pinjam->alat->decrement('stok');
 
         return back()->with('success', 'Peminjaman disetujui! Stok alat telah dikurangi.');
     }
@@ -53,7 +69,7 @@ class PeminjamanController extends Controller
     {
         $pinjam = Peminjaman::findOrFail($id);
         $pinjam->update(['status' => 'ditolak']);
-        
+
         return back()->with('success', 'Peminjaman ditolak!');
     }
 
@@ -64,6 +80,7 @@ class PeminjamanController extends Controller
     {
         // Mengambil relasi denda dari tabel pengembalian sesuai ERD
         $peminjamans = Peminjaman::with(['user', 'alat', 'pengembalian'])->latest()->get();
+
         return view('petugas.laporan.index', compact('peminjamans'));
     }
 }

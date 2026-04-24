@@ -758,7 +758,7 @@
 
         <!-- FOOTER -->
         <div class="footer fade-in-up" style="animation-delay: 1.1s">
-            <p><i class="fas fa-copyright"></i> 2026 UKK PPLG - Sistem Peminjaman Alat <i class="fas fa-wrench"></i> Versi 1.0</p>
+            <p><i class="fas fa-copyright"></i> 2026 UKK PPLG - Perpustakaan <i class="fas fa-wrench"></i> Versi 1.0</p>
         </div>
     </div>
 

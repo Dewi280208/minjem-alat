@@ -12,7 +12,7 @@
         <x-nav-link href="/petugas/persetujuan">Persetujuan</x-nav-link>
         <x-nav-link href="/petugas/laporan">Laporan</x-nav-link>
     @else
-        <x-nav-link href="/peminjam/katalog">Daftar Alat</x-nav-link>
+        <x-nav-link href="/peminjam/katalog">Daftar Buku</x-nav-link>
         <x-nav-link href="/peminjam/pinjaman-saya">Pinjaman Saya</x-nav-link>
     @endif
 </div>

@@ -15,7 +15,7 @@ return new class extends Migration
         $table->id('id_alat');
         // Relasi ke tabel kategori
         $table->foreignId('id_kategori')->constrained('kategori', 'id_kategori')->onDelete('cascade');
-        $table->string('nama_alat', 255);
+        $table->string('nama_buku', 255);
         $table->integer('stok')->default(0);
         $table->string('status', 50);
         $table->timestamps();

@@ -1,4 +1,3 @@
-{{-- Panggil layout utama biar sidebar dan CSS muncul --}}
 @extends('layouts.app') 
 
 @section('content')
@@ -9,7 +8,7 @@
                 <i class="fas fa-search me-2"></i> Daftar Alat Tersedia
             </h5>
         </div>
-        <div class="card-body p-0"> {{-- p-0 biar tabelnya mepet rapi --}}
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light">
@@ -50,12 +49,45 @@
                                     @endif
                                 </td>
                                 <td class="text-center px-4">
-                                    <form action="{{ route('peminjam.alat.pinjam', $item->id_alat) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-primary btn-sm px-4 rounded-pill shadow-sm" {{ $item->stok <= 0 ? 'disabled' : '' }}>
-                                            <i class="fas fa-paper-plane me-1"></i> Ajukan Pinjaman
-                                        </button>
-                                    </form>
+                                    {{-- TOMBOL UNTUK MEMBUKA MODAL --}}
+                                    <button type="button" 
+                                            class="btn btn-primary btn-sm px-4 rounded-pill shadow-sm" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#modalPinjam{{ $item->id_alat }}"
+                                            {{ $item->stok <= 0 ? 'disabled' : '' }}>
+                                        <i class="fas fa-paper-plane me-1"></i> Ajukan Pinjaman
+                                    </button>
+
+                                    {{-- MODAL PER ITEM --}}
+                                    <div class="modal fade" id="modalPinjam{{ $item->id_alat }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow" style="border-radius: 15px;">
+                                                <div class="modal-header bg-primary text-white" style="border-radius: 15px 15px 0 0;">
+                                                    <h5 class="modal-title fw-bold">Form Pinjam: {{ $item->nama_alat }}</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="{{ route('peminjam.alat.pinjam', $item->id_alat) }}" method="POST">
+                                                    @csrf
+                                                    <div class="modal-body p-4 text-start">
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold">Jumlah Pinjam</label>
+                                                            <input type="number" name="jumlah_pinjam" class="form-control" value="1" min="1" max="{{ $item->stok }}" required>
+                                                            <small class="text-muted">Maksimal stok: {{ $item->stok }} unit.</small>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold">Tanggal Pengembalian</label>
+                                                            <input type="date" name="tanggal_kembali" class="form-control" min="{{ date('Y-m-d') }}" required>
+                                                            <small class="text-muted">Pilih tanggal rencana alat dikembalikan.</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer border-0 p-4 pt-0">
+                                                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                                                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Kirim Permintaan</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

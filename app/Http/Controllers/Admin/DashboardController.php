@@ -15,10 +15,10 @@ class DashboardController extends Controller
     $tersediaCount = Alat::where('status', 'Tersedia')->count() ?? 0;
     $dipinjamCount = Peminjaman::where('status', 'Dipinjam')->count() ?? 0;
     
-    // Ini variabel kuncinya buat notifikasi
+    // variabel buat notifikasi
     $pendingCount = Peminjaman::where('status', 'menunggu')->count();
     
-    // MASUKKIN 'pendingCount' DISINI
+    
     return view('admin.dashboard', compact('totalStok', 'tersediaCount', 'dipinjamCount', 'pendingCount'));
 }
 }

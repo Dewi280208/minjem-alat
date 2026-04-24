@@ -28,7 +28,21 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()
+            ->intended($this->redirectByRole(Auth::user()->role))
+            ->with('success', 'Login berhasil. Selamat datang kembali!');
+    }
+
+    /**
+     * Get the redirect path based on user role.
+     */
+    protected function redirectByRole(string $role): string
+    {
+        return match ($role) {
+            'admin' => route('admin.dashboard', absolute: false),
+            'petugas' => route('petugas.dashboard', absolute: false),
+            default => route('peminjam.alat.index', absolute: false),
+        };
     }
 
     /**
@@ -42,6 +56,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login')->with('success', 'Anda berhasil logout.');
     }
 }

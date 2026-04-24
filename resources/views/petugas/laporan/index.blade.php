@@ -3,11 +3,11 @@
 @section('content')
 <div class="container-fluid py-4">
     <div class="text-center mb-5">
-        <h2 class="fw-bold text-primary">LAPORAN PEMINJAMAN ALAT</h2>
+        <h2 class="fw-bold text-primary">LAPORAN PEMINJAMAN BUKU</h2>
         <p class="text-muted">Rekapitulasi transaksi peminjaman yang telah selesai/kembali.</p>
         <div class="d-inline-flex gap-2">
-             <a href="{{ route('petugas.laporan.cetak') }}" class="btn btn-danger shadow-sm">
-                <i class="fas fa-file-pdf me-2"></i> Cetak Laporan PDF
+             <a href="{{ route('petugas.laporan.cetak', request()->query()) }}" class="btn btn-danger shadow-sm">
+                <i class="fas fa-print me-2"></i> Cetak Laporan
             </a>
         </div>
     </div>

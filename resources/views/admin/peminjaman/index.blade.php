@@ -2,81 +2,98 @@
 
 @section('content')
 <div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2 class="mt-4 fw-bold">Data Peminjaman</h2>
-    </div>
+    <h2 class="mt-4 fw-bold">Manajemen Peminjaman (Admin)</h2>
     
-    <ol class="breadcrumb mb-4">
-        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-        <li class="breadcrumb-item active">Data Peminjaman</li>
-    </ol>
+    {{-- Alert --}}
+    @if(session('success'))
+        <div class="alert alert-success border-0 shadow-sm">{{ session('success') }}</div>
+    @endif
+    @if(session('info'))
+        <div class="alert alert-info border-0 shadow-sm">{{ session('info') }}</div>
+    @endif
 
     <div class="card shadow border-0 mb-4">
         <div class="card-header bg-white py-3">
-            <div class="row align-items-center">
-                <div class="col">
-                    <h5 class="m-0 font-weight-bold text-dark">
-                        <i class="fas fa-list me-2 text-primary"></i>Daftar Riwayat Peminjaman
-                    </h5>
-                </div>
+            <form action="{{ route('admin.peminjaman.index') }}" method="GET" class="row g-2">
                 <div class="col-md-4">
-                    <form action="#" method="GET">
-                        <div class="input-group">
-                            <input type="text" name="search" class="form-control bg-light border-0 small" 
-                                placeholder="Cari nama atau alat..." aria-label="Search" value="{{ request('search') }}">
-                            <button class="btn btn-primary" type="submit">
-                                <i class="fas fa-search fa-sm"></i>
-                            </button>
-                        </div>
-                    </form>
+                    <input type="text" name="search" class="form-control" placeholder="Cari peminjam/alat..." value="{{ request('search') }}">
                 </div>
-            </div>
+                <div class="col-md-3">
+                    <select name="month" class="form-select">
+                        <option value="">Semua Bulan</option>
+                        @foreach(range(1, 12) as $m)
+                            <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
+                                {{ \Carbon\Carbon::create()->month($m)->translatedFormat('F') }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{{ route('admin.peminjaman.index') }}" class="btn btn-light border">Reset</a>
+                </div>
+            </form>
         </div>
-
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle" width="100%" cellspacing="0">
-                    <thead class="bg-light">
-                        <tr class="text-secondary">
-                            <th class="border-0">No</th>
-                            <th class="border-0">Nama Peminjam</th>
-                            <th class="border-0">Alat</th>
-                            <th class="border-0 text-center">Tgl Pinjam</th>
-                            <th class="border-0 text-center">Status</th>
-                            <th class="border-0 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {{-- Data akan di-looping di sini --}}
-                        @forelse($peminjamans ?? [] as $key => $p)
-                        <tr>
-                            <td>{{ $key + 1 }}</td>
-                            <td class="fw-bold text-dark">{{ $p->user->username }}</td>
-                            <td><span class="badge bg-info text-dark">{{ $p->alat->nama_alat }}</span></td>
-                            <td class="text-center">{{ $p->tanggal_pinjam->format('d M Y') }}</td>
-                            <td class="text-center">{{ $p->tanggal_kembali ? $p->tanggal_kembali->format('d M Y') : '-' }}</td>
-                            <td class="text-center">
-                                @if($p->status == 'Dipinjam')
-                                    <span class="badge rounded-pill bg-warning text-dark">Sedang Dipinjam</span>
-                                @else
-                                    <span class="badge rounded-pill bg-success text-white">Selesai</span>
-                                @endif
-                            </td>
-                            <td class="text-center">
-                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button>
-                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="7" class="text-center py-4 text-muted">
-                                <p class="mt-3">Belum ada data peminjaman yang ditemukan.</p>
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">No</th>
+                        <th>Peminjam</th>
+                        <th>Alat</th>
+                        <th class="text-center">Tgl Pinjam</th>
+                        <th class="text-center">Status</th>
+                        <th>Denda</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($peminjamans as $key => $p)
+                    <tr>
+                        <td class="ps-4">{{ $key + 1 }}</td>
+                        <td>
+                            <div class="fw-bold">{{ $p->user->username ?? 'User Dihapus' }}</div>
+                            <small class="text-muted">{{ $p->user->email ?? '-' }}</small>
+                        </td>
+                        <td>
+                            <span class="d-block fw-bold">{{ $p->alat->nama_alat ?? 'Alat Dihapus' }}</span>
+                            <small class="badge bg-secondary" style="font-size: 0.7rem;">{{ $p->alat->kategori->nama_kategori ?? 'Umum' }}</small>
+                        </td>
+                        <td class="text-center">{{ \Carbon\Carbon::parse($p->tanggal_pinjam)->format('d/m/Y') }}</td>
+                        <td class="text-center">
+                            @php $st = strtoupper($p->status); @endphp
+                            <span class="badge {{ $st == 'DIPINJAM' ? 'bg-primary' : ($st == 'DITOLAK' ? 'bg-danger' : 'bg-warning') }}">
+                                {{ $st }}
+                            </span>
+                        </td>
+                        <td class="text-danger fw-bold">Rp {{ number_format($p->pengembalian->denda ?? 0, 0, ',', '.') }}</td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                {{-- Tombol Terima --}}
+                                <form action="{{ route('admin.peminjaman.konfirmasi', $p->id_peminjaman) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="aksi" value="terima">
+                                    <button class="btn btn-sm btn-success mx-1" title="Setujui"><i class="fas fa-check"></i></button>
+                                </form>
+                                {{-- Tombol Tolak --}}
+                                <form action="{{ route('admin.peminjaman.konfirmasi', $p->id_peminjaman) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="aksi" value="tolak">
+                                    <button class="btn btn-sm btn-warning mx-1" title="Tolak"><i class="fas fa-times"></i></button>
+                                </form>
+                                {{-- Tombol Delete --}}
+                                <form action="{{ route('admin.peminjaman.destroy', $p->id_peminjaman) }}" method="POST" onsubmit="return confirm('Hapus permanen?')">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger mx-1" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="7" class="text-center py-4">Data Kosong.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
